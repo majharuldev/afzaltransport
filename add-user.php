@@ -1,0 +1,233 @@
+<?php
+    include('include/header.php');
+?>
+
+<?php
+    $result= "";
+
+    if(isset($_POST['submitRegi'])){
+        
+        if($_POST['password']==$_POST['confirmPassword']){
+            $password = $_POST['password'];
+            $file = 'auth/common_passwords.txt';
+            $handle = fopen($file, 'a'); // Open the file in append mode
+            if ($handle) {
+                fwrite($handle, $password . PHP_EOL); // Write the password followed by a newline
+                fclose($handle);
+            } else {
+                echo "Unable to open file for writing.\n";
+            }
+            $setDealer = $objOperationAdmin->admin_registration_submit($_POST);
+            if($setDealer){
+                $result = "yes";
+            }
+            else{
+                $result = "no";
+            }
+        }
+        else{
+            $result = "no";
+        }
+    }
+?>
+
+
+<!-- Content Wrapper. Contains page content -->
+  <div class="content-wrapper">
+      <!-- Content Header (Page header) -->
+      <section class="content-header">
+          <div class="container-fluid">
+              <div class="row mb-2">
+                  <div class="col-sm-6">
+                   
+                  </div>
+                  <div class="col-sm-6">
+                      <ol class="breadcrumb float-sm-right">
+                          <li class="breadcrumb-item"><a href="#">Home</a></li>
+                          <li class="breadcrumb-item active">Add User</li>
+                      </ol>
+                  </div>
+              </div>
+          </div><!-- /.container-fluid -->
+      </section>
+
+      <!-- Main content -->
+      <section class="content">
+
+          <!-- Default box -->
+          <div class="card card-solid">
+              <div>
+
+                 <div class="row">
+    <!-- পুরো কলাম -->
+    <div class="col-md-12">
+        <!-- jquery validation -->
+        <div class="card-navy">
+            <div class="card-header">
+                <h3 class="card-title">নতুন ব্যবহারকারী ফর্ম</h3>
+            </div>
+
+            <!-- Success বা Error মেসেজ -->
+            <script>
+                <?php if ($result == "yes") { ?>
+                    Swal.fire({
+                        title: 'সফল',
+                        text: 'ব্যবহারকারী সফলভাবে যোগ করা হয়েছে!',
+                        icon: 'success',
+                        confirmButtonText: 'ঠিক আছে',
+                        customClass: {
+                            popup: 'swal2-popup'
+                        }
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            window.location.href = 'users.php';
+                        }
+                    });
+                <?php } else if ($result == "no") { ?>
+                    Swal.fire({
+                        title: 'ত্রুটি',
+                        text: 'কিছু ভুল হয়েছে!',
+                        icon: 'error',
+                        confirmButtonText: 'ঠিক আছে',
+                        customClass: {
+                            popup: 'swal2-popup'
+                        }
+                    });
+                <?php } ?>
+            </script>
+
+            <!-- ফর্ম শুরু -->
+            <form id="userForm" method="post">
+                <div class="card-body">
+                    <div class="form-group">
+                        <label for="full_name">পূর্ণ নাম *</label>
+                        <input type="text" name="full_name" class="form-control" id="full_name" placeholder="পূর্ণ নাম লিখুন" required>
+                    </div>
+
+                    <div class="row">
+                        <div class="form-group col-6">
+                            <label for="phone">মোবাইল নম্বর *</label>
+                            <input type="text" name="phone" class="form-control" id="phone" placeholder="মোবাইল নম্বর লিখুন" required>
+                        </div>
+
+                        <div class="form-group col-6">
+                            <label for="email">ইমেইল</label>
+                            <input type="email" name="email" class="form-control" id="email" placeholder="ইমেইল লিখুন">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="form-group col-6">
+                            <label for="password">পাসওয়ার্ড *</label>
+                            <input type="password" name="password" class="form-control" id="password" placeholder="পাসওয়ার্ড লিখুন">
+                        </div>
+
+                        <div class="form-group col-6">
+                            <label for="confirmPassword">পাসওয়ার্ড নিশ্চিত করুন *</label>
+                            <input type="password" name="confirmPassword" class="form-control" id="confirmPassword" placeholder="পুনরায় পাসওয়ার্ড দিন">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="form-group col-6">
+                            <label for="type">ব্যবহারকারীর ধরণ *</label>
+                            <select id="type" class="select10 form-control" name="type" required>
+                                <option value="" selected>-- নির্বাচন করুন --</option>
+                                <option value="manager">ম্যানেজার</option>
+                                <option value="admin">অ্যাডমিন      </option>
+                            </select>
+                        </div>
+
+                        <div class="form-group col-6">
+                            <label for="status">স্ট্যাটাস *</label>
+                            <select id="status" class="select3 form-control" name="status" required>
+                                <option value="1">সক্রিয়</option>
+                                <option value="0">নিষ্ক্রিয়</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- /.card-body -->
+                <div class="card-footer">
+                    <button type="submit" name="submitRegi" class="btn btn bg-gradient-navy">সেভ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+              </div>
+
+          </div>
+          <!-- /.card -->
+
+      </section>
+      <!-- /.content -->
+  </div>
+
+<!-------NID Number Filter-------->
+<script>
+    document.getElementById('dealer_nid').addEventListener('input', function (e) {
+        let value = e.target.value;
+
+        // Allow only digits and hyphen
+        value = value.replace(/[^\d-]/g, '');
+
+
+        // Limit the length to 17 characters
+        if (value.length > 17) {
+            value = value.substring(0, 17);
+        }
+
+        // Update the input value
+        e.target.value = value;
+    });
+</script>
+
+<!------Contact Filter------->
+<script>
+    function formatMobileInput(e) {
+        let value = e.target.value;
+
+        // Allow only digits and hyphen
+        value = value.replace(/[^\d-]/g, '');
+
+        // Enforce the pattern "xxxxx-xxxxxxx"
+        if (value.length > 5) {
+            // Add hyphen after the first 5 digits if not present
+            value = value.replace(/(\d{5})(-?)(\d{0,7})/, '$1-$3');
+        } else {
+            // Only allow up to 5 digits before the hyphen
+            value = value.replace(/(\d{0,5})/, '$1');
+        }
+
+        // Limit the length to 12 characters
+        if (value.length > 12) {
+            value = value.substring(0, 12);
+        }
+
+        // Update the input value
+        e.target.value = value;
+    }
+
+    // Apply to both fields
+    document.getElementById('emergency_contact').addEventListener('input', formatMobileInput);
+    document.getElementById('dealer_mobile').addEventListener('input', formatMobileInput);
+</script>
+
+<!-----Current date get----->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var today = new Date();
+        var day = String(today.getDate()).padStart(2, '0');
+        var month = String(today.getMonth() + 1).padStart(2, '0'); // Months are zero-based
+        var year = today.getFullYear();
+        var formattedDate = day + '-' + month + '-' + year;
+        document.getElementById('join_date').value = formattedDate;
+    });
+</script>
+
+<?php 
+    include('include/footer.php');
+?>
